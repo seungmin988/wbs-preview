@@ -723,7 +723,6 @@
     };
     box.append(h("h3", null, "엑셀 가져오기"),
       h("p", { class: "muted" }, "WBS, 업무명, 담당, 시작, 종료, 상태 열이 있는 .xlsx를 올려 주세요. "),
-      h("p", null, h("a", { href: "./sample-wbs.xlsx" }, "예시 엑셀 내려받기")),
       file, info, h("div", { class: "row" }, btn("닫기", close)));
     document.body.append(mask, box);
   }
