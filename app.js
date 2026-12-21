@@ -114,6 +114,22 @@
     return el;
   }
   const btn = (label, onclick, cls = "") => h("button", { class: `ax-btn ${cls}`, onclick }, label);
+  function currentTheme() {
+    return localStorage.getItem("wbs.theme") === "light" ? "light" : "dark";
+  }
+  function applyTheme(next) {
+    const theme = next === "light" ? "light" : "dark";
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("wbs.theme", theme);
+  }
+  function themeBtn() {
+    const dark = currentTheme() !== "light";
+    return btn(dark ? "라이트" : "다크", () => {
+      applyTheme(dark ? "light" : "dark");
+      if (S.pid) renderProject();
+      else renderList();
+    });
+  }
   function toast(msg) {
     const t = h("div", { class: "toast" }, msg);
     document.body.append(t);
@@ -317,6 +333,7 @@
       h("div", { class: "top" }, h("h1", null, "일정·WBS"), h("span", { class: "sp" }),
         btn("예시 프로젝트", openSample, "ax-btn--ghost"),
         btn("엑셀로 만들기", () => importDialog()),
+        themeBtn(),
         btn("+ 새 프로젝트", newProject, "ax-btn--primary")),
       h("div", { class: "list" }, cards.length
         ? [h("div", { class: "lhead" }, h("span", null, "프로젝트"), h("span", null, "기간"), h("span", null, "진척(완료 / 말단 항목)"), h("span", null, "지연")), ...cards]
@@ -410,6 +427,7 @@
         st.late ? h("span", { class: "bad" }, "지연 ", h("b", null, String(st.late))) : null),
       btn("+ 항목", () => addItem(null), "ax-btn--primary"),
       btn("엑셀 가져오기", () => importDialog(p.id)),
+      themeBtn(),
       btn("목록", () => { location.hash = ""; }));
 
     const bar = h("div", { class: "bar" },
@@ -722,11 +740,12 @@
       }
     };
     box.append(h("h3", null, "엑셀 가져오기"),
-      h("p", { class: "muted" }, "WBS, 업무명, 담당, 시작, 종료, 상태 열이 있는 .xlsx를 올려 주세요. "),
+      h("p", { class: "muted" }, "WBS, 업무명, 담당, 시작, 종료, 상태 열이 있는 .xlsx를 올려 주세요."),
       file, info, h("div", { class: "row" }, btn("닫기", close)));
     document.body.append(mask, box);
   }
 
+  applyTheme(currentTheme());
   load();
   ensureSample();
   window.addEventListener("hashchange", route);
